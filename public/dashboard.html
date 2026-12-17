@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLOPOS LMS - Student Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Segoe UI, Arial, sans-serif; background: #f5f5f5; }
+        .header { background: linear-gradient(135deg, #0066CC 0%, #004499 100%); color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; }
+        .header button { background: white; color: #0066CC; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: 600; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .greeting { font-size: 18px; color: #333; margin-bottom: 30px; }
+        .lessons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .lesson-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; }
+        .lesson-card:hover { transform: translateY(-5px); box-shadow: 0 5px 20px rgba(0,0,0,0.15); }
+        .lesson-header { background: linear-gradient(135deg, #E8F0FF 0%, #d4e3ff 100%); padding: 20px; }
+        .lesson-number { font-size: 12px; color: #0066CC; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .lesson-title { font-size: 20px; color: #333; margin: 10px 0; font-weight: 600; }
+        .lesson-body { padding: 20px; }
+        .lesson-desc { color: #666; font-size: 14px; margin-bottom: 15px; }
+        .progress { background: #f0f0f0; border-radius: 10px; height: 8px; margin-bottom: 15px; overflow: hidden; }
+        .progress-bar { background: #0066CC; height: 100%; border-radius: 10px; }
+        .lesson-footer { display: flex; gap: 10px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; transition: background 0.3s; }
+        .btn-primary { background: #0066CC; color: white; }
+        .btn-primary:hover { background: #004499; }
+        .btn-secondary { background: #f0f0f0; color: #333; }
+        .btn-secondary:hover { background: #e0e0e0; }
+        .message { padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e9; color: #2e7d32; }
+        .hidden { display: none; }
+        .status-badge { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status-completed { background: #e8f5e9; color: #2e7d32; }
+        .status-pending { background: #fff3e0; color: #e65100; }
+        .status-in-progress { background: #e3f2fd; color: #1565c0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CLOPOS LMS</h1>
+        <div>
+            <span id="userName" style="margin-right: 20px;"></span>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="greeting">Welcome back! Choose a lesson to start learning.</div>
+        <div id="message" class="message hidden"></div>
+        <div class="lessons-grid" id="lessonsGrid"></div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        function getUser() {
+            return JSON.parse(localStorage.getItem('user'));
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/index.html';
+        }
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type}`;
+            msg.classList.remove('hidden');
+            setTimeout(() => msg.classList.add('hidden'), 5000);
+        }
+
+        async function loadLessons() {
+            try {
+                const res = await fetch(`${API_URL}/lessons`, {
+                    headers: { 'Authorization': `Bearer ${getToken()}` }
+                });
+
+                if (!res.ok) {
+                    if (res.status === 401) {
+                        window.location.href = '/index.html';
+                        return;
+                    }
+                    throw new Error('Failed to load lessons');
+                }
+
+                const lessons = await res.json();
+                displayLessons(lessons);
+            } catch (error) {
+                showMessage('Error loading lessons: ' + error.message, 'error');
+            }
+        }
+
+        function displayLessons(lessons) {
+            const grid = document.getElementById('lessonsGrid');
+            grid.innerHTML = lessons.map(lesson => `
+                <div class="lesson-card">
+                    <div class="lesson-header">
+                        <div class="lesson-number">Lesson ${lesson.lesson_number}</div>
+                        <div class="lesson-title">${lesson.title}</div>
+                    </div>
+                    <div class="lesson-body">
+                        <p class="lesson-desc">${lesson.description || 'Complete this lesson to test your knowledge.'}</p>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="lesson-footer">
+                            <button class="btn btn-primary" onclick="goToTest(${lesson.id})">Start Test</button>
+                            <button class="btn btn-secondary" onclick="viewResults(${lesson.id})">View Results</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function goToTest(lessonId) {
+            window.location.href = `/test.html?lessonId=${lessonId}`;
+        }
+
+        async function viewResults(lessonId) {
+            try {
+                const res = await fetch(`${API_URL}/test-results/${lessonId}`, {
+                    headers: { 'Authorization': `Bearer ${getToken()}` }
+                });
+
+                if (res.status === 404) {
+                    showMessage('No test results yet', 'error');
+                    return;
+                }
+
+                if (!res.ok) throw new Error('Failed to load results');
+
+                const result = await res.json();
+                alert(`Score: ${result.score}%\nStatus: ${result.status}`);
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Initialize
+        const user = getUser();
+        if (!user || !getToken()) {
+            window.location.href = '/index.html';
+        } else {
+            document.getElementById('userName').textContent = user.email;
+            loadLessons();
+        }
+    </script>
+</body>
+</html>
