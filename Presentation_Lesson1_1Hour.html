@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLOPOS - Урок 1: Введение в Ресторанный Бизнес (1 час)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0a0a0a;
+            color: #333;
+            overflow: hidden;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0066CC 0%, #004499 100%);
+        }
+
+        .slide {
+            width: 95%;
+            height: 95%;
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            animation: slideIn 0.5s ease-out;
+            overflow-y: auto;
+        }
+
+        .slide.active { display: flex; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide h1 {
+            font-size: 56px;
+            color: #0066CC;
+            margin-bottom: 20px;
+            border-bottom: 4px solid #0066CC;
+            padding-bottom: 20px;
+        }
+
+        .slide h2 {
+            font-size: 42px;
+            color: #0066CC;
+            margin-bottom: 30px;
+        }
+
+        .slide h3 {
+            font-size: 28px;
+            color: #004499;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .slide p, .slide li {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .slide ul {
+            margin-left: 40px;
+            margin-top: 15px;
+        }
+
+        .slide li {
+            margin-bottom: 15px;
+        }
+
+        .slide strong {
+            color: #0066CC;
+            font-weight: 700;
+        }
+
+        .highlight {
+            background: #E8F0FF;
+            padding: 20px;
+            border-left: 5px solid #0066CC;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .highlight strong {
+            color: #004499;
+        }
+
+        .title-slide {
+            background: linear-gradient(135deg, #0066CC 0%, #004499 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .title-slide h1 {
+            font-size: 72px;
+            border: none;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .title-slide .subtitle {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #E8F0FF;
+        }
+
+        .title-slide .meta {
+            font-size: 20px;
+            color: #c0d9ff;
+            margin-top: 40px;
+        }
+
+        .timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #0066CC;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 999;
+        }
+
+        button {
+            background: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #0066CC;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .column {
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .column h3 {
+            margin-top: 0;
+            color: #0066CC;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            font-size: 16px;
+        }
+
+        th {
+            background: #E8F0FF;
+            color: #0066CC;
+            font-weight: 700;
+        }
+
+        .quote {
+            font-size: 24px;
+            font-style: italic;
+            color: #0066CC;
+            text-align: center;
+            padding: 30px;
+            background: #E8F0FF;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="timer" id="timer">0:00 / 60:00</div>
+    <div class="slide-counter" id="counter">1 / 20</div>
+
+    <div class="presentation" id="presentation"></div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="previousSlide()">← Предыдущий</button>
+        <button id="nextBtn" onclick="nextSlide()">Следующий →</button>
+    </div>
+
+    <script>
+        const slides = [
+            // SLIDE 1 - Title
+            {
+                type: 'title',
+                title: 'CLOPOS ACADEMY',
+                subtitle: 'Урок 1: Введение в Ресторанный Бизнес',
+                meta: 'Полный курс - 60 минут | Преподаватель: CLOPOS'
+            },
+
+            // SLIDE 2
+            {
+                title: 'Почему я учу этому?',
+                content: `
+                    <h3>История успеха в ресторанном бизнесе</h3>
+                    <p>Я создал систему, которая работает. Не академическая теория, а реальный практический опыт.</p>
+
+                    <h3>Главный принцип: Нанимать НЕ из программ гостеприимства</h3>
+                    <div class="highlight">
+                        <strong>Почему?</strong><br><br>
+                        Люди из кулинарных школ и программ гостеприимства:
+                        <ul>
+                            <li>✗ Уже имеют "неправильные" привычки</li>
+                            <li>✗ Сложнее переучиваются</li>
+                            <li>✗ Имеют завышенные ожидания</li>
+                            <li>✗ Не хотят следовать системе</li>
+                            <li>✗ Дорогие в содержании</li>
+                        </ul>
+                    </div>
+
+                    <p><strong>Решение:</strong> Я нанимаю молодых людей БЕЗ опыта - они обучаемы, голодны и готовы учиться моей системе.</p>
+                `
+            },
+
+            // SLIDE 3
+            {
+                title: 'Преимущество нанимать новичков',
+                content: `
+                    <div class="highlight">
+                        <strong>Почему новички - это драгоценность:</strong>
+                    </div>
+
+                    <h3>✓ Человек от нуля</h3>
+                    <p>Нет "опыта", который нужно забывать. Вы создаете сотрудника под вашу систему.</p>
+
+                    <h3>✓ Мотивация и голод</h3>
+                    <p>Молодой человек хочет работать, хочет заработать, хочет повыситься. Это больше мотивирует, чем опытный сотрудник.</p>
+
+                    <h3>✓ Гибкость</h3>
+                    <p>Легко адаптировать к вашим процессам, стандартам и философии.</p>
+
+                    <h3>✓ Ниже зарплата = выше прибыль</h3>
+                    <p>Начинают с минимума, растут вместе с бизнесом.</p>
+
+                    <h3>✓ Результаты</h3>
+                    <p>За 3 месяца новичок становится лучше, чем опытный сотрудник из другого ресторана.</p>
+                `
+            },
+
+            // SLIDE 4
+            {
+                title: 'Что такое Ресторанный Бизнес?',
+                content: `
+                    <div class="quote">
+                        "Ресторан - это не просто место, где готовят еду.
+                        Это система создания впечатлений, управления людьми и максимизации прибыли."
+                    </div>
+
+                    <h3>Основные элементы:</h3>
+                    <ul>
+                        <li><strong>Еда</strong> - качество, вкус, презентация</li>
+                        <li><strong>Сервис</strong> - скорость, внимание, решение проблем</li>
+                        <li><strong>Атмосфера</strong> - дизайн, музыка, чистота, комфорт</li>
+                        <li><strong>Люди</strong> - способные, мотивированные, обученные</li>
+                        <li><strong>Финансы</strong> - прибыль, рентабельность, устойчивость</li>
+                    </ul>
+
+                    <p style="margin-top: 30px; font-size: 20px;"><strong>Успех =</strong> Хорошая еда × Хороший сервис × Хорошая атмосфера × Эффективный менеджмент</p>
+                `
+            },
+
+            // SLIDE 5
+            {
+                title: 'Цели Ресторана',
+                content: `
+                    <h3>Долгосрочные цели:</h3>
+                    <ul>
+                        <li>Максимизация прибыли</li>
+                        <li>Удовлетворение и лояльность клиентов</li>
+                        <li>Расширение и открытие новых филиалов</li>
+                        <li>Создание узнаваемого бренда</li>
+                        <li>Привлечение инвестиций</li>
+                    </ul>
+
+                    <h3 style="margin-top: 30px;">Краткосрочные цели (ежедневные):</h3>
+                    <ul>
+                        <li>Привлечение клиентов</li>
+                        <li>Высокая проходимость столов</li>
+                        <li>Минимизация потерь и брака</li>
+                        <li>Высокое качество сервиса</li>
+                        <li>Идеальная чистота</li>
+                        <li>Эффективное управление персоналом</li>
+                    </ul>
+
+                    <h3 style="margin-top: 30px;">Главное правило:</h3>
+                    <p><strong>Все цели работают вместе. Нельзя пожертвовать качеством ради прибыли.</strong></p>
+                `
+            },
+
+            // SLIDE 6
+            {
+                title: 'Экономика Ресторана (Числа)',
+                content: `
+                    <table>
+                        <tr>
+                            <th>Статья расходов</th>
+                            <th>% от выручки</th>
+                            <th>Пример (100k выручка)</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Пищевая стоимость</strong></td>
+                            <td>25-35%</td>
+                            <td>25-35k</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Оплата труда</strong></td>
+                            <td>25-35%</td>
+                            <td>25-35k</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Аренда</strong></td>
+                            <td>8-15%</td>
+                            <td>8-15k</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Коммунальные</strong></td>
+                            <td>3-5%</td>
+                            <td>3-5k</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Маркетинг</strong></td>
+                            <td>2-5%</td>
+                            <td>2-5k</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Прочие затраты</strong></td>
+                            <td>5-10%</td>
+                            <td>5-10k</td>
+                        </tr>
+                        <tr style="background: #E8F0FF; font-weight: bold;">
+                            <td>ПРИБЫЛЬ (EBITDA)</td>
+                            <td>8-15%</td>
+                            <td>8-15k</td>
+                        </tr>
+                    </table>
+
+                    <div class="highlight">
+                        <strong>Вывод:</strong> В здоровом ресторане прибыль = 10-15% от выручки. Все остальное - расходы. Поэтому нужна система.
+                    </div>
+                `
+            },
+
+            // SLIDE 7
+            {
+                title: 'Две самые большие затраты',
+                content: `
+                    <div class="two-column">
+                        <div class="column">
+                            <h3>1. Пищевая стоимость (25-35%)</h3>
+                            <p>Это самый большой переменный расход. Он зависит от:</p>
+                            <ul>
+                                <li>Качества поставщиков</li>
+                                <li>Эффективности закупок</li>
+                                <li>Минимизации отходов</li>
+                                <li>Контроля порций</li>
+                                <li>Дизайна меню</li>
+                            </ul>
+                            <p style="margin-top: 15px; color: #0066CC; font-weight: bold;">
+                                Сэкономить 1% = +10% прибыли!
+                            </p>
+                        </div>
+
+                        <div class="column">
+                            <h3>2. Оплата труда (25-35%)</h3>
+                            <p>Это самый большой фиксированный расход. Контролируется через:</p>
+                            <ul>
+                                <li>Эффективность персонала</li>
+                                <li>Минимизация текучки</li>
+                                <li>Правильное планирование сменок</li>
+                                <li>Снижение брака и потерь</li>
+                                <li>Увеличение продажности</li>
+                            </ul>
+                            <p style="margin-top: 15px; color: #0066CC; font-weight: bold;">
+                                Снизить на 2% = +20% прибыли!
+                            </p>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 30px; text-align: center; color: #004499;">
+                        ⚡ Контроль этих двух = Контроль всего бизнеса
+                    </h3>
+                `
+            },
+
+            // SLIDE 8
+            {
+                title: 'Система = Успех',
+                content: `
+                    <div class="highlight">
+                        <strong>Главное открытие:</strong> Рестораны не состоят из гениальных поваров. Они состоят из систем.
+                    </div>
+
+                    <h3>Система контроля пищевой стоимости:</h3>
+                    <ul>
+                        <li>Стандартные рецепты на каждое блюдо</li>
+                        <li>Порции взвешиваются на весах</li>
+                        <li>Закупки идут по согласованным поставщикам</li>
+                        <li>Каждый отход учитывается</li>
+                        <li>Еженедельный аудит пищевой стоимости</li>
+                    </ul>
+
+                    <h3>Система контроля персонала:</h3>
+                    <ul>
+                        <li>Четкие процессы для каждой должности</li>
+                        <li>Регулярное обучение и проверки</li>
+                        <li>KPI для каждого сотрудника</li>
+                        <li>Прозрачность в оплате труда</li>
+                        <li>Путь карьерного развития</li>
+                    </ul>
+
+                    <p style="margin-top: 30px; font-size: 20px; text-align: center;">
+                        <strong>Система позволяет масштабировать бизнес без падения качества.</strong>
+                    </p>
+                `
+            },
+
+            // SLIDE 9
+            {
+                title: 'Менеджер > Повар',
+                content: `
+                    <div class="highlight">
+                        <strong>Парадокс:</strong> Лучшие рестораны управляют не лучшие повара, а лучшие менеджеры.
+                    </div>
+
+                    <h3>Почему менеджмент важнее кулинарии?</h3>
+
+                    <ul>
+                        <li><strong>Хороший повар</strong> делает хорошее блюдо (1 день)</li>
+                        <li><strong>Хороший менеджер</strong> создает систему, которая делает 100 хороших блюд каждый день</li>
+                    </ul>
+
+                    <h3>Навыки менеджера ресторана:</h3>
+                    <ul>
+                        <li>Финансовая грамотность (читать отчеты, анализировать)</li>
+                        <li>Управление людьми (найм, мотивация, развитие)</li>
+                        <li>Операционная эффективность (процессы, контроль)</li>
+                        <li>Маркетинг и продажи (привлечение клиентов)</li>
+                        <li>Лидерство и видение (вдохновлять команду)</li>
+                    </ul>
+
+                    <p style="margin-top: 30px; font-weight: bold; color: #0066CC;">
+                        Поэтому нанимаю менеджеров, которые хотят учиться, а не поваров, которые уже "знают".
+                    </p>
+                `
+            },
+
+            // SLIDE 10
+            {
+                title: 'Дизайн меню = Дизайн прибыли',
+                content: `
+                    <h3>Меню - это не просто список блюд. Это финансовый инструмент.</h3>
+
+                    <h3>Классификация блюд:</h3>
+                    <ul>
+                        <li><strong>🌟 Звезды</strong> - Высокий спрос, высокая прибыль (Оставляем!)</li>
+                        <li><strong>🐄 Дойные коровы</strong> - Высокий спрос, низкая прибыль (Повышаем цену или убираем)</li>
+                        <li><strong>❓ Вопросы</strong> - Низкий спрос, высокая прибыль (Продвигаем активнее)</li>
+                        <li><strong>🐕 Собачки</strong> - Низкий спрос, низкая прибыль (Убираем!)</li>
+                    </ul>
+
+                    <h3>Стратегия дизайна меню:</h3>
+                    <ul>
+                        <li>Оставляем 20% самых популярных блюд (они приносят 80% дохода)</li>
+                        <li>Убираем убыточные блюда (ежемесячно!)</li>
+                        <li>Добавляем сезонные блюда (держат интерес клиентов)</li>
+                        <li>Используем дорогие ингредиенты в дешевых блюдах (затем поднимаем цену)</li>
+                    </ul>
+
+                    <div class="highlight">
+                        <strong>Вывод:</strong> Каждый пункт меню - это решение о прибыли, а не о вкусе.
+                    </div>
+                `
+            },
+
+            // SLIDE 11
+            {
+                title: 'Локация = 50% успеха',
+                content: `
+                    <h3>Старая мудрость: Локация, локация, локация</h3>
+
+                    <h3>Критерии хорошей локации:</h3>
+                    <div class="two-column">
+                        <div class="column">
+                            <h3 style="margin-top: 0; color: #0066CC;">Проходимость</h3>
+                            <ul>
+                                <li>500-1000 человек/день</li>
+                                <li>Пешеходная зона</li>
+                                <li>Видимость с дороги</li>
+                                <li>Доступность на машине</li>
+                            </ul>
+                        </div>
+                        <div class="column">
+                            <h3 style="margin-top: 0; color: #0066CC;">Инфраструктура</h3>
+                            <ul>
+                                <li>Парковка (свободная/платная)</li>
+                                <li>Общественный транспорт</li>
+                                <li>Соседство (офисы, жилье?)</li>
+                                <li>Конкуренция (близко ли конкуренты?)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h3>Плохая локация = Плохая жизнь</h3>
+                    <p>Даже самый лучший ресторан на плохой локации будет бороться. Плохая локация + хороший менеджмент = OK. Но хорошая локация + плохой менеджмент = Катастрофа пересобирается в хороший результат.</p>
+
+                    <div class="highlight">
+                        <strong>Правило:</strong> Вложите 50% энергии в локацию и 50% в менеджмент. Оба важны.
+                    </div>
+                `
+            },
+
+            // SLIDE 12
+            {
+                title: 'Открытие нового ресторана (5 этапов)',
+                content: `
+                    <h3>Этап 1: Подготовка (2-3 месяца)</h3>
+                    <ul>
+                        <li>Бизнес-план и финансирование</li>
+                        <li>Поиск локации и переговоры с собственником</li>
+                        <li>Юридическое оформление и регистрация</li>
+                    </ul>
+
+                    <h3>Этап 2: Лицензирование и сертификация (1-2 месяца)</h3>
+                    <ul>
+                        <li>Санитарная лицензия</li>
+                        <li>Пищевая лицензия</li>
+                        <li>Лицензия на алкоголь (если нужна)</li>
+                        <li>Проверка пожарной безопасности</li>
+                    </ul>
+
+                    <h3>Этап 3: Ремонт и оборудование (2-4 месяца)</h3>
+                    <ul>
+                        <li>Дизайн интерьера и расстановка столов</li>
+                        <li>Закупка оборудования кухни</li>
+                        <li>Установка системы POS и резервирования</li>
+                    </ul>
+
+                    <h3>Этап 4: Найм и обучение персонала (1-2 месяца)</h3>
+                    <ul>
+                        <li>Найм шефа, менеджеров, официантов, поваров</li>
+                        <li>Обучение на основе системы</li>
+                    </ul>
+
+                    <h3>Этап 5: Запуск и стабилизация (1-2 месяца)</h3>
+                    <ul>
+                        <li>Мягкий запуск (для друзей и семьи)</li>
+                        <li>Финальные настройки меню и процессов</li>
+                        <li>Официальный запуск и маркетинг</li>
+                    </ul>
+                `
+            },
+
+            // SLIDE 13
+            {
+                title: 'Сколько стоит открыть ресторан?',
+                content: `
+                    <h3>Типичные капитальные затраты:</h3>
+
+                    <table>
+                        <tr>
+                            <th>Статья</th>
+                            <th>Малый (50-100 мест)</th>
+                            <th>Средний (100-200 мест)</th>
+                        </tr>
+                        <tr>
+                            <td>Ремонт и дизайн</td>
+                            <td>300-500k</td>
+                            <td>700-1000k</td>
+                        </tr>
+                        <tr>
+                            <td>Оборудование кухни</td>
+                            <td>200-300k</td>
+                            <td>400-600k</td>
+                        </tr>
+                        <tr>
+                            <td>Мебель и посуда</td>
+                            <td>100-150k</td>
+                            <td>200-300k</td>
+                        </tr>
+                        <tr>
+                            <td>Системы и лицензии</td>
+                            <td>50-100k</td>
+                            <td>100-200k</td>
+                        </tr>
+                        <tr>
+                            <td>Страхование и юридика</td>
+                            <td>30-50k</td>
+                            <td>50-100k</td>
+                        </tr>
+                        <tr style="background: #E8F0FF; font-weight: bold;">
+                            <td><strong>ИТОГО</strong></td>
+                            <td><strong>700-1100k</strong></td>
+                            <td><strong>1500-2200k</strong></td>
+                        </tr>
+                    </table>
+
+                    <h3 style="margin-top: 30px;">+ Оборотный капитал (первые 3 месяца):</h3>
+                    <ul>
+                        <li>Зарплата персонала</li>
+                        <li>Закупка ингредиентов</li>
+                        <li>Маркетинг</li>
+                        <li>Непредвиденные расходы</li>
+                    </ul>
+
+                    <p style="margin-top: 20px; font-weight: bold; color: #004499;">Среднее время окупаемости: 2-5 лет</p>
+                `
+            },
+
+            // SLIDE 14
+            {
+                title: 'Метрики и KPI',
+                content: `
+                    <h3>Что нужно отслеживать ежедневно?</h3>
+
+                    <ul>
+                        <li><strong>Revenue</strong> - Общая выручка за день</li>
+                        <li><strong>Covers</strong> - Количество посетителей</li>
+                        <li><strong>Average Check</strong> - Средний чек на человека</li>
+                        <li><strong>Food Cost %</strong> - Пищевая стоимость / Выручка</li>
+                        <li><strong>Labor Cost %</strong> - Зарплата / Выручка</li>
+                        <li><strong>Waste %</strong> - Количество потраченной еды</li>
+                    </ul>
+
+                    <h3>Что нужно отслеживать еженедельно?</h3>
+
+                    <ul>
+                        <li><strong>Прибыль (EBITDA)</strong> - Выручка минус все расходы</li>
+                        <li><strong>Текучка персонала</strong> - Количество ушедших сотрудников</li>
+                        <li><strong>Жалобы клиентов</strong> - Проблемы и решения</li>
+                        <li><strong>Инвентари</strong> - Запасы еды и материалов</li>
+                    </ul>
+
+                    <div class="highlight">
+                        <strong>Правило 10/10:</strong> Если метрика упала на 10%, это требует немедленного анализа и действия.
+                    </div>
+                `
+            },
+
+            // SLIDE 15
+            {
+                title: 'Роль бренда и атмосферы',
+                content: `
+                    <div class="quote">
+                        "Люди приходят за едой, но возвращаются за ощущениями."
+                    </div>
+
+                    <h3>Элементы атмосферы:</h3>
+
+                    <ul>
+                        <li><strong>Дизайн интерьера</strong> - Цвета, мебель, освещение</li>
+                        <li><strong>Музыка</strong> - Tempo, жанр, громкость (не музыка должна быть, а фон!)</li>
+                        <li><strong>Запахи</strong> - Натуральные запахи еды, чистота (никогда химия!)</li>
+                        <li><strong>Чистота</strong> - Идеальная чистота столов, туалетов, пола</li>
+                        <li><strong>Комфорт</strong> - Расстояние между столами, высота стульев</li>
+                        <li><strong>Персонал</strong> - Улыбка, помощь, внимание к деталям</li>
+                    </ul>
+
+                    <h3>Влияние на бизнес:</h3>
+                    <p>Хорошая атмосфера позволяет поднять цены на 20-30% без падения посещаемости. Это прямая прибыль.</p>
+
+                    <div class="highlight">
+                        <strong>Вывод:</strong> Дизайн интерьера - не расход, а инвестиция в прибыль.
+                    </div>
+                `
+            },
+
+            // SLIDE 16
+            {
+                title: 'Маркетинг ресторана (практика)',
+                content: `
+                    <h3>Органический маркетинг (бесплатно/дешево):</h3>
+
+                    <ul>
+                        <li><strong>Word-of-mouth</strong> - Лучше реклама это рекомендация друзей</li>
+                        <li><strong>Instagram/TikTok</strong> - Красивые фото еды, истории</li>
+                        <li><strong>Гугл Карты</strong> - Отзывы, рейтинг, фото меню</li>
+                        <li><strong>Events и промо</strong> - Дни рождения, сезонные события</li>
+                    </ul>
+
+                    <h3>Платный маркетинг:</h3>
+
+                    <ul>
+                        <li><strong>Facebook/Instagram ads</strong> - Целевая реклама для локальных клиентов</li>
+                        <li><strong>Яндекс Карты</strong> - Платные объявления в поиске</li>
+                        <li><strong>Influencer коллабы</strong> - Приглашаем инфлюенсеров</li>
+                        <li><strong>Скидки и промо</strong> - Первый визит за -20%</li>
+                    </ul>
+
+                    <h3>Программы лояльности:</h3>
+                    <ul>
+                        <li>Карта постоянного клиента (каждый 10-й визит бесплатно)</li>
+                        <li>Бонусные баллы за покупки</li>
+                        <li>День рождения клиента - скидка 20%</li>
+                    </ul>
+
+                    <p style="margin-top: 20px; font-weight: bold; color: #0066CC;">
+                        2-5% выручки на маркетинг = Нормально. Часть этого идет на удержание, часть на привлечение.
+                    </p>
+                `
+            },
+
+            // SLIDE 17
+            {
+                title: 'Система обучения персонала',
+                content: `
+                    <h3>Почему обучение = Прибыль:</h3>
+                    <p>Обученный сотрудник делает 3x больше ошибок меньше = 20% экономии на отходах и жалобах.</p>
+
+                    <h3>Система обучения в CLOPOS:</h3>
+
+                    <ul>
+                        <li><strong>День 1:</strong> Оррентация - история, миссия, правила, безопасность</li>
+                        <li><strong>День 2-5:</strong> Работа с опытным сотрудником (buddy system)</li>
+                        <li><strong>Неделя 2:</strong> Независимая работа под надзором</li>
+                        <li><strong>Неделя 3-4:</strong> Полная ответственность, но частая обратная связь</li>
+                    </ul>
+
+                    <h3>Система контроля качества:</h3>
+                    <ul>
+                        <li>Еженедельные встречи с каждым сотрудником</li>
+                        <li>Месячная оценка прогресса</li>
+                        <li>Путь повышения (от новичка до менеджера)</li>
+                        <li>Бонусы и премии за качество</li>
+                    </ul>
+
+                    <div class="highlight">
+                        <strong>Результат:</strong> За 3 месяца хороший новичок становится лучше опытного сотрудника из конкурента.
+                    </div>
+                `
+            },
+
+            // SLIDE 18
+            {
+                title: 'Концепция "Система вместо гениев"',
+                content: `
+                    <div class="highlight">
+                        <strong>Парадокс успеха:</strong> Лучшие рестораны не нанимают гениев, они создают системы.
+                    </div>
+
+                    <h3>Почему система лучше гения?</h3>
+
+                    <ul>
+                        <li><strong>Масштабируемость</strong> - Гений работает в одном месте. Система работает везде.</li>
+                        <li><strong>Надежность</strong> - Гений может болеть. Система работает 24/7.</li>
+                        <li><strong>Прибыльность</strong> - Гений требует высокую зарплату. Система требует выполнения процесса.</li>
+                        <li><strong>Контроль</strong> - Гений делает так, как считает. Система делает так, как нужно бизнесу.</li>
+                        <li><strong>Развитие</strong> - Гений не делится знаниями. Система делится, развивая команду.</li>
+                    </ul>
+
+                    <h3>Примеры систем:</h3>
+                    <ul>
+                        <li>McDonald's - Система бургеров (нет гения повара)</li>
+                        <li>Starbucks - Система кофе (одинаковый вкус везде)</li>
+                        <li>Ikea - Система мебели (собирают обычные люди)</li>
+                    </ul>
+
+                    <p style="margin-top: 30px; text-align: center; font-weight: bold; color: #0066CC; font-size: 20px;">
+                        Это главное, что вы должны понять на этом курсе.
+                    </p>
+                `
+            },
+
+            // SLIDE 19
+            {
+                title: 'Первые 90 дней ресторана',
+                content: `
+                    <h3>Критический период = 90 дней</h3>
+                    <p>Нет ресторана, который сразу был хорошим. Даже лучшие требуют настройки.</p>
+
+                    <h3>Месяц 1: Стабилизация</h3>
+                    <ul>
+                        <li>Найти и исправить основные проблемы (санитария, сервис)</li>
+                        <li>Обучить и обучить еще раз персонал</li>
+                        <li>Опубликовать фото/отзывы на Google и Instagram</li>
+                        <li>Привлечь первых клиентов (друзья, семья, скидки)</li>
+                    </ul>
+
+                    <h3>Месяц 2: Оптимизация</h3>
+                    <ul>
+                        <li>Анализировать метрики (что работает, что нет)</li>
+                        <li>Убирать убыточные блюда из меню</li>
+                        <li>Улучшать процессы (меньше ошибок, быстрее сервис)</li>
+                        <li>Усиливать маркетинг (больше клиентов)</li>
+                    </ul>
+
+                    <h3>Месяц 3: Масштабирование</h3>
+                    <ul>
+                        <li>Стабильная прибыль или близко к ней</li>
+                        <li>Персонал уже рутинирован и знает свою работу</li>
+                        <li>Репутация начинает расти (отзывы)</li>
+                        <li>Готов к расширению (доставка, сеть, новое меню)</li>
+                    </ul>
+
+                    <p style="margin-top: 20px; font-weight: bold; color: #004499;">
+                        Если после 90 дней нет прибыли - нужны серьезные изменения (может быть, закрыть).
+                    </p>
+                `
+            },
+
+            // SLIDE 20 - Conclusion
+            {
+                title: 'Ключевые выводы урока 1',
+                content: `
+                    <div class="highlight">
+                        <strong>1. Система > Гениальность</strong><br>
+                        Лучший менеджер создаст систему, которая работает без него.
+                    </div>
+
+                    <div class="highlight">
+                        <strong>2. Нанимайте новичков, не экспертов</strong><br>
+                        Новички обучаемы. Эксперты - нет. Система обучает быстрее школы.
+                    </div>
+
+                    <div class="highlight">
+                        <strong>3. Две метрики = Контроль всего</strong><br>
+                        Пищевая стоимость + Оплата труда. Контролируйте их - контролируйте бизнес.
+                    </div>
+
+                    <div class="highlight">
+                        <strong>4. Локация + Менеджмент = 100% успеха</strong><br>
+                        Оба одинаково важны. Не пожертвуйте одним ради другого.
+                    </div>
+
+                    <div class="highlight">
+                        <strong>5. Метрики, метрики, метрики</strong><br>
+                        Вы не можете управлять тем, что не измеряете. Отслеживайте все.
+                    </div>
+
+                    <h3 style="margin-top: 40px; text-align: center;">
+                        🎓 Готовы изучать систему? Переходим на Урок 2! 🎓
+                    </h3>
+                `
+            }
+        ];
+
+        let currentSlide = 0;
+        let startTime = Date.now();
+        const totalDuration = 60 * 60 * 1000; // 60 minutes in milliseconds
+
+        function renderSlide() {
+            const container = document.getElementById('presentation');
+            const slide = slides[currentSlide];
+
+            let html = `<div class="slide ${slide.type === 'title' ? 'title-slide' : ''} active">`;
+
+            if (slide.type === 'title') {
+                html += `
+                    <div>
+                        <h1>${slide.title}</h1>
+                        <div class="subtitle">${slide.subtitle}</div>
+                        <div class="meta">${slide.meta}</div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div>
+                        <h1>${slide.title}</h1>
+                        <div>${slide.content}</div>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            container.innerHTML = html;
+
+            document.getElementById('counter').textContent = `${currentSlide + 1} / ${slides.length}`;
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
+        }
+
+        function updateTimer() {
+            const elapsed = Date.now() - startTime;
+            const minutes = Math.floor(elapsed / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            document.getElementById('timer').textContent =
+                `${minutes}:${seconds.toString().padStart(2, '0')} / 60:00`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                renderSlide();
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                renderSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+        });
+
+        setInterval(updateTimer, 1000);
+        renderSlide();
+    </script>
+</body>
+</html>
