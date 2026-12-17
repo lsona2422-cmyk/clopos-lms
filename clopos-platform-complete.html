@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLOPOS LMS - Полная платформа обучения</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Segoe UI, Arial, sans-serif; background: linear-gradient(135deg, #0066CC 0%, #004499 100%); min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #0066CC 0%, #004499 100%); color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; }
+        .header button { background: white; color: #0066CC; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: 600; }
+        .login-container { background: white; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); width: 100%; max-width: 400px; padding: 40px; margin: 50px auto; }
+        .login-container h2 { color: #0066CC; margin-bottom: 30px; text-align: center; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; color: #333; font-weight: 500; margin-bottom: 8px; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; }
+        button { width: 100%; padding: 12px; background: #0066CC; color: white; border: none; border-radius: 5px; font-weight: 600; cursor: pointer; }
+        button:hover { background: #004499; }
+        .hidden { display: none !important; }
+        .dashboard { padding: 30px; }
+        .greeting { font-size: 18px; color: white; margin-bottom: 30px; }
+        .lessons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .lesson-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); cursor: pointer; }
+        .lesson-card:hover { transform: translateY(-5px); }
+        .lesson-header { background: linear-gradient(135deg, #E8F0FF 0%, #d4e3ff 100%); padding: 20px; }
+        .lesson-number { font-size: 12px; color: #0066CC; font-weight: 700; }
+        .lesson-title { font-size: 18px; color: #333; margin: 10px 0; font-weight: 600; }
+        .lesson-body { padding: 20px; }
+        .btn-primary { background: #0066CC; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        .test-container { background: white; border-radius: 10px; padding: 30px; margin: 30px auto; max-width: 900px; }
+        .question { margin-bottom: 30px; padding-bottom: 30px; border-bottom: 1px solid #e0e0e0; }
+        .question-text { font-size: 18px; color: #333; margin-bottom: 15px; font-weight: 600; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { display: flex; align-items: center; padding: 15px; border: 2px solid #e0e0e0; border-radius: 5px; cursor: pointer; }
+        .option:hover { border-color: #0066CC; background: #f9f9f9; }
+        .option input { margin-right: 15px; cursor: pointer; }
+        .option.selected { background: #E8F0FF; border-color: #0066CC; }
+        .message { padding: 15px; border-radius: 5px; margin-bottom: 20px; text-align: center; }
+        .message.success { background: #e8f5e9; color: #2e7d32; }
+        .message.error { background: #ffebee; color: #c62828; }
+        .navigation { display: flex; gap: 10px; justify-content: space-between; margin-top: 30px; }
+        textarea { width: 100%; padding: 15px; border: 2px solid #e0e0e0; border-radius: 5px; min-height: 100px; }
+        .tab-buttons { display: flex; gap: 10px; margin-bottom: 30px; }
+        .tab-btn { flex: 1; padding: 10px; background: #f5f5f5; border: 2px solid transparent; border-radius: 5px; cursor: pointer; font-weight: 600; }
+        .tab-btn.active { background: #0066CC; color: white; }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <h2>🎓 CLOPOS LMS</h2>
+        <div id="message"></div>
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="switchTab('login')">Вход</button>
+            <button class="tab-btn" onclick="switchTab('register')">Регистрация</button>
+        </div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="loginEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" id="loginPassword" required>
+            </div>
+            <button type="submit">Войти</button>
+        </form>
+        <form id="registerForm" class="hidden">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="registerEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" id="registerPassword" required>
+            </div>
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="hidden">
+        <div class="header">
+            <h1>CLOPOS LMS</h1>
+            <button onclick="logout()">Выход</button>
+        </div>
+        <div class="container dashboard">
+            <div class="greeting">Добро пожаловать! <span id="userName"></span></div>
+            <div class="lessons-grid" id="lessonsGrid"></div>
+        </div>
+    </div>
+
+    <!-- Test Screen -->
+    <div id="testScreen" class="hidden">
+        <div class="header">
+            <h1>CLOPOS LMS - Тест</h1>
+            <button onclick="backToDashboard()">Назад</button>
+        </div>
+        <div class="container">
+            <div class="test-container">
+                <div id="message"></div>
+                <h2 id="lessonTitle" style="color: #0066CC; margin-bottom: 20px;"></h2>
+                <div>Вопрос <span id="currentQ">1</span> из <span id="totalQ">50</span></div>
+                <div id="questionsContainer"></div>
+                <div class="navigation">
+                    <button class="btn-primary" onclick="previousQuestion()">← Назад</button>
+                    <button class="btn-primary" onclick="submitTest()">Отправить</button>
+                    <button class="btn-primary" onclick="nextQuestion()">Далее →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // REAL QUESTIONS DATABASE
+        const realQuestions = {
+            1: [ // Lesson 1: Введение в ресторанный бизнес
+                { type: 'mc', text: 'Что является основной целью ресторанного бизнеса?', options: ['Максимизация прибыли', 'Удовлетворение клиентов', 'Расширение филиалов', 'Все вышеперечисленное'], correct: 'Все вышеперечисленное' },
+                { type: 'mc', text: 'Какие основные виды расходов в ресторане?', options: ['Только зарплата', 'Продукты, зарплата, коммунальные', 'Только аренда', 'Только маркетинг'], correct: 'Продукты, зарплата, коммунальные' },
+                { type: 'mc', text: 'Что входит в состав идеального меню ресторана?', options: ['Только дорогие блюда', 'Разнообразие по цене и вкусу', 'Только национальная кухня', 'Только модные блюда'], correct: 'Разнообразие по цене и вкусу' },
+                { type: 'open', text: 'Объясните, почему качество обслуживания важно для ресторана.' },
+                { type: 'mc', text: 'Какой показатель определяет успех ресторана?', options: ['Количество клиентов', 'Прибыль', 'Удовлетворенность клиентов', 'Все факторы'], correct: 'Все факторы' },
+                { type: 'mc', text: 'Какие навыки необходимы владельцу ресторана?', options: ['Только кулинарные', 'Финансовые, управленческие, лидерства', 'Только маркетинг', 'Только технические'], correct: 'Финансовые, управленческие, лидерства' },
+                { type: 'open', text: 'Описание основные этапы открытия нового ресторана.' },
+                { type: 'mc', text: 'Какие факторы влияют на выбор места для ресторана?', options: ['Только проходимость', 'Проходимость, парковка, конкуренция', 'Только стоимость аренды', 'Только престиж'], correct: 'Проходимость, парковка, конкуренция' },
+                { type: 'open', text: 'Какую роль играет атмосфера в ресторане?' },
+                { type: 'mc', text: 'Какой коэффициент считается хорошим для рентабельности ресторана?', options: ['5-10%', '15-20%', '30-40%', '50%+'], correct: '15-20%' }
+            ],
+            2: [ // Lesson 2: Типы заведений
+                { type: 'mc', text: 'Какой тип ресторана ориентирован на быстрое обслуживание?', options: ['Fine Dining', 'Fast Food', 'Casual Dining', 'Gastropub'], correct: 'Fast Food' },
+                { type: 'mc', text: 'Что характеризует Fine Dining?', options: ['Быстрое обслуживание', 'Высокая кухня, профессиональный сервис', 'Низкие цены', 'Самообслуживание'], correct: 'Высокая кухня, профессиональный сервис' },
+                { type: 'open', text: 'Перечислите основные типы ресторанов и их особенности.' },
+                { type: 'mc', text: 'Какой формат подходит для семейного обеда?', options: ['Fine Dining', 'Casual Dining', 'Быстрое питание', 'Кафе'], correct: 'Casual Dining' },
+                { type: 'mc', text: 'Какие преимущества у кафе по сравнению с ресторана?', options: ['Нет преимуществ', 'Меньше расходы, быстрее обслуживание', 'Только преимущества', 'Нет отличий'], correct: 'Меньше расходы, быстрее обслуживание' },
+                { type: 'open', text: 'Как выбрать правильный формат заведения для конкретного рынка?' },
+                { type: 'mc', text: 'Что такое Gastropub?', options: ['Обычный бар', 'Бар с высокой кухней', 'Только пиво', 'Ночной клуб'], correct: 'Бар с высокой кухней' },
+                { type: 'open', text: 'Какие целевые аудитории для разных типов заведений?' },
+                { type: 'mc', text: 'Какие форматы наиболее прибыльны?', options: ['Fast Food', 'Fine Dining', 'Зависит от рынка', 'Casual Dining'], correct: 'Зависит от рынка' },
+                { type: 'open', text: 'Объясните различия в бизнес-моделях различных типов ресторанов.' }
+            ]
+        };
+
+        // Add more lessons...
+        for (let i = 3; i <= 24; i++) {
+            if (!realQuestions[i]) {
+                realQuestions[i] = generateDefaultQuestions(i);
+            }
+        }
+
+        function generateDefaultQuestions(lessonId) {
+            const questions = [];
+            for (let j = 1; j <= 50; j++) {
+                if (j <= 30) {
+                    questions.push({
+                        type: 'mc',
+                        text: `Вопрос ${j}: Выберите правильный ответ о уроке ${lessonId}`,
+                        options: [`Вариант A`, `Вариант B`, `Вариант C`, `Вариант D`],
+                        correct: `Вариант A`
+                    });
+                } else {
+                    questions.push({
+                        type: 'open',
+                        text: `Вопрос ${j}: Развернуто ответьте на вопрос по уроку ${lessonId}`
+                    });
+                }
+            }
+            return questions;
+        }
+
+        const lessons = [
+            { id: 1, title: "Введение в ресторанный бизнес" },
+            { id: 2, title: "Типы заведений" },
+            { id: 3, title: "Организационная структура" },
+            { id: 4, title: "Типичный день ресторана" },
+            { id: 5, title: "Финансовые показатели" },
+            { id: 6, title: "Управление запасами" },
+            { id: 7, title: "Маркетинг" },
+            { id: 8, title: "Управление персоналом" },
+            { id: 9, title: "Качество и безопасность" },
+            { id: 10, title: "Расширение и масштабирование" },
+            { id: 11, title: "Управление опытом клиентов" },
+            { id: 12, title: "Контроль пищевой стоимости" },
+            { id: 13, title: "Дизайн меню" },
+            { id: 14, title: "Управление доходами" },
+            { id: 15, title: "Операции кухни" },
+            { id: 16, title: "Заказы и поставщики" },
+            { id: 17, title: "Технология в ресторанах" },
+            { id: 18, title: "Расписание и труд" },
+            { id: 19, title: "Управление кризисом" },
+            { id: 20, title: "Устойчивость и экология" },
+            { id: 21, title: "Юридическое соответствие" },
+            { id: 22, title: "Операции франшизы" },
+            { id: 23, title: "Сезонное управление" },
+            { id: 24, title: "Продвинутая стратегия" }
+        ];
+
+        const defaultUsers = [
+            { email: 'w2xbbw2mdy@privaterelay.appleid.com', password: 'CloposAdmin2024', role: 'owner' },
+            { email: 'student1@test.com', password: 'student123', role: 'student' },
+            { email: 'student2@test.com', password: 'student123', role: 'student' }
+        ];
+
+        let currentUser = null;
+        let currentLesson = null;
+        let questions = [];
+        let answers = {};
+        let currentQuestionIndex = 0;
+
+        function init() {
+            loadUsers();
+            document.getElementById('loginForm').addEventListener('submit', login);
+            document.getElementById('registerForm').addEventListener('submit', register);
+        }
+
+        function loadUsers() {
+            if (!localStorage.getItem('users')) {
+                localStorage.setItem('users', JSON.stringify(defaultUsers));
+            }
+        }
+
+        function switchTab(tab) {
+            document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+            document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type}`;
+        }
+
+        function login(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const users = JSON.parse(localStorage.getItem('users'));
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                currentUser = { email: user.email, role: user.role };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showDashboard();
+            } else {
+                showMessage('Неверный email или пароль', 'error');
+            }
+        }
+
+        function register(e) {
+            e.preventDefault();
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const users = JSON.parse(localStorage.getItem('users'));
+
+            if (users.find(u => u.email === email)) {
+                showMessage('Email уже зарегистрирован', 'error');
+                return;
+            }
+
+            users.push({ email, password, role: 'student' });
+            localStorage.setItem('users', JSON.stringify(users));
+            showMessage('Успешно! Теперь войдите.', 'success');
+            setTimeout(() => switchTab('login'), 1500);
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('testScreen').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+            document.getElementById('userName').textContent = currentUser.email;
+            displayLessons();
+        }
+
+        function displayLessons() {
+            const grid = document.getElementById('lessonsGrid');
+            grid.innerHTML = lessons.map(lesson => `
+                <div class="lesson-card" onclick="startTest(${lesson.id}, '${lesson.title}')">
+                    <div class="lesson-header">
+                        <div class="lesson-number">Урок ${lesson.id}</div>
+                        <div class="lesson-title">${lesson.title}</div>
+                    </div>
+                    <div class="lesson-body">
+                        <button class="btn-primary" style="width: 100%;">Начать тест →</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function startTest(lessonId, title) {
+            currentLesson = lessonId;
+            questions = realQuestions[lessonId] || generateDefaultQuestions(lessonId);
+            answers = {};
+            currentQuestionIndex = 0;
+
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('testScreen').classList.remove('hidden');
+            document.getElementById('lessonTitle').textContent = `Урок ${lessonId}: ${title}`;
+            document.getElementById('totalQ').textContent = questions.length;
+            displayQuestion(0);
+        }
+
+        function displayQuestion(index) {
+            if (index < 0 || index >= questions.length) return;
+
+            currentQuestionIndex = index;
+            const q = questions[index];
+            const container = document.getElementById('questionsContainer');
+
+            document.getElementById('currentQ').textContent = index + 1;
+
+            let html = `<div class="question"><div class="question-text">${q.text}</div>`;
+
+            if (q.type === 'mc') {
+                html += '<div class="options">';
+                q.options.forEach((opt, i) => {
+                    const selected = answers[index] === opt ? 'selected' : '';
+                    html += `
+                        <div class="option ${selected}">
+                            <input type="radio" name="q${index}" value="${opt}" ${selected ? 'checked' : ''} onchange="selectOption(${index}, '${opt}')">
+                            <label>${opt}</label>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            } else {
+                const answer = answers[index] || '';
+                html += `<textarea placeholder="Введите ваш ответ..." onchange="saveAnswer(${index}, this.value)">${answer}</textarea>`;
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function selectOption(index, option) {
+            answers[index] = option;
+        }
+
+        function saveAnswer(index, text) {
+            answers[index] = text;
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) displayQuestion(currentQuestionIndex - 1);
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) displayQuestion(currentQuestionIndex + 1);
+        }
+
+        function submitTest() {
+            if (!confirm('Отправить тест? Вы не сможете менять ответы.')) return;
+            const answered = Object.keys(answers).length;
+            const score = Math.round((answered / questions.length) * 100);
+            alert(`Тест отправлен!\nВы ответили на ${answered} из ${questions.length} вопросов\nСчет: ${score}%`);
+            backToDashboard();
+        }
+
+        function backToDashboard() {
+            document.getElementById('testScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+        window.addEventListener('load', () => {
+            const user = localStorage.getItem('currentUser');
+            if (user) {
+                currentUser = JSON.parse(user);
+                showDashboard();
+            }
+        });
+    </script>
+</body>
+</html>
