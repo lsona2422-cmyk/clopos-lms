@@ -4,9 +4,22 @@ const bodyParser = require('body-parser');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
+const multer = require('multer');
+const fs = require('fs');
+const path = require('path');
 require('dotenv').config();
 
 const { pool, initializeDatabase } = require('./db');
+
+// File upload setup
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, uploadsDir),
+  filename: (req, file, cb) => cb(null, `${Date.now()}-${file.originalname}`)
+});
+const upload = multer({ storage, limits: { fileSize: 500 * 1024 * 1024 } });
 
 const app = express();
 app.use(cors());
@@ -195,6 +208,66 @@ app.get('/api/test-results/:lessonId', authenticateToken, async (req, res) => {
 
     if (!result.rows.length) return res.status(404).json({ error: 'No test results found' });
     res.json(result.rows[0]);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// File upload routes
+app.post('/api/lessons/:lessonId/files', authenticateToken, upload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No file provided' });
+    if (req.user.role !== 'owner') return res.status(403).json({ error: 'Only owners can upload files' });
+
+    const { lessonId } = req.params;
+    const result = await pool.query(
+      'INSERT INTO lesson_files (lesson_id, file_name, file_path, uploaded_by) VALUES ($1, $2, $3, $4) RETURNING *',
+      [lessonId, req.file.originalname, req.file.filename, req.user.id]
+    );
+
+    res.json({ success: true, file: result.rows[0] });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/lessons/:lessonId/files', authenticateToken, async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT * FROM lesson_files WHERE lesson_id = $1 ORDER BY uploaded_at DESC',
+      [req.params.lessonId]
+    );
+    res.json(result.rows);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/files/:fileId/download', authenticateToken, async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM lesson_files WHERE id = $1', [req.params.fileId]);
+    if (!result.rows.length) return res.status(404).json({ error: 'File not found' });
+
+    const file = result.rows[0];
+    const filePath = path.join(uploadsDir, file.file_path);
+    res.download(filePath, file.file_name);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.delete('/api/files/:fileId', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'owner') return res.status(403).json({ error: 'Only owners can delete files' });
+
+    const result = await pool.query('SELECT * FROM lesson_files WHERE id = $1', [req.params.fileId]);
+    if (!result.rows.length) return res.status(404).json({ error: 'File not found' });
+
+    const file = result.rows[0];
+    fs.unlinkSync(path.join(uploadsDir, file.file_path));
+    await pool.query('DELETE FROM lesson_files WHERE id = $1', [req.params.fileId]);
+
+    res.json({ success: true });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

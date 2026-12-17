@@ -56,9 +56,19 @@ async function initializeDatabase() {
         UNIQUE(student_id, lesson_id)
       );
 
+      CREATE TABLE IF NOT EXISTS lesson_files (
+        id SERIAL PRIMARY KEY,
+        lesson_id INT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+        file_name VARCHAR(500) NOT NULL,
+        file_path VARCHAR(500) NOT NULL,
+        uploaded_by INT NOT NULL REFERENCES users(id),
+        uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+
       CREATE INDEX IF NOT EXISTS idx_test_results_student ON test_results(student_id);
       CREATE INDEX IF NOT EXISTS idx_test_results_lesson ON test_results(lesson_id);
       CREATE INDEX IF NOT EXISTS idx_questions_lesson ON questions(lesson_id);
+      CREATE INDEX IF NOT EXISTS idx_lesson_files_lesson ON lesson_files(lesson_id);
     `);
     console.log('Database tables initialized');
   } catch (err) {
