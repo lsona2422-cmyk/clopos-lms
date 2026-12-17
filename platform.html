@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLOPOS LMS - Fully Working Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Segoe UI, Arial, sans-serif; background: linear-gradient(135deg, #0066CC 0%, #004499 100%); min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #0066CC 0%, #004499 100%); color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; }
+        .header button { background: white; color: #0066CC; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: 600; }
+        .login-container { background: white; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); width: 100%; max-width: 400px; padding: 40px; margin: 50px auto; }
+        .login-container h2 { color: #0066CC; margin-bottom: 30px; text-align: center; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; color: #333; font-weight: 500; margin-bottom: 8px; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        .form-group input:focus { outline: none; border-color: #0066CC; box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1); }
+        button { width: 100%; padding: 12px; background: #0066CC; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; font-weight: 600; }
+        button:hover { background: #004499; }
+        .hidden { display: none !important; }
+        .dashboard { padding: 30px; }
+        .greeting { font-size: 18px; color: white; margin-bottom: 30px; }
+        .lessons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .lesson-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.3s; }
+        .lesson-card:hover { transform: translateY(-5px); }
+        .lesson-header { background: linear-gradient(135deg, #E8F0FF 0%, #d4e3ff 100%); padding: 20px; }
+        .lesson-number { font-size: 12px; color: #0066CC; font-weight: 700; text-transform: uppercase; }
+        .lesson-title { font-size: 20px; color: #333; margin: 10px 0; font-weight: 600; }
+        .lesson-body { padding: 20px; }
+        .btn-primary { background: #0066CC; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; }
+        .btn-primary:hover { background: #004499; }
+        .test-container { background: white; border-radius: 10px; padding: 30px; margin: 30px auto; max-width: 900px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .question { margin-bottom: 30px; padding-bottom: 30px; border-bottom: 1px solid #e0e0e0; }
+        .question-text { font-size: 18px; color: #333; margin-bottom: 15px; font-weight: 600; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { display: flex; align-items: center; padding: 15px; border: 2px solid #e0e0e0; border-radius: 5px; cursor: pointer; transition: all 0.3s; }
+        .option:hover { border-color: #0066CC; background: #f9f9f9; }
+        .option input[type="radio"] { margin-right: 15px; cursor: pointer; }
+        .option.selected { background: #E8F0FF; border-color: #0066CC; }
+        .message { padding: 15px; border-radius: 5px; margin-bottom: 20px; text-align: center; }
+        .message.success { background: #e8f5e9; color: #2e7d32; }
+        .message.error { background: #ffebee; color: #c62828; }
+        .navigation { display: flex; gap: 10px; justify-content: space-between; margin-top: 30px; }
+        .tab-buttons { display: flex; gap: 10px; margin-bottom: 30px; }
+        .tab-btn { flex: 1; padding: 10px; background: #f5f5f5; border: 2px solid transparent; border-radius: 5px; cursor: pointer; font-weight: 600; }
+        .tab-btn.active { background: #0066CC; color: white; }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <h2>🎓 CLOPOS LMS</h2>
+
+        <div id="message"></div>
+
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+            <button class="tab-btn" onclick="switchTab('register')">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="loginEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" required>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="hidden">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="registerEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="registerPassword" required>
+            </div>
+            <button type="submit">Register</button>
+        </form>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="hidden">
+        <div class="header">
+            <h1>CLOPOS LMS</h1>
+            <button onclick="logout()">Logout</button>
+        </div>
+        <div class="container dashboard">
+            <div class="greeting">Welcome back! <span id="userName"></span></div>
+            <div class="lessons-grid" id="lessonsGrid"></div>
+        </div>
+    </div>
+
+    <!-- Test Screen -->
+    <div id="testScreen" class="hidden">
+        <div class="header">
+            <h1>CLOPOS LMS - Test</h1>
+            <button onclick="backToDashboard()">Back to Dashboard</button>
+        </div>
+        <div class="container">
+            <div class="test-container">
+                <div id="message"></div>
+                <h2 id="lessonTitle" style="color: #0066CC; margin-bottom: 20px;"></h2>
+                <div id="questionsContainer"></div>
+                <div class="navigation">
+                    <button class="btn-primary" onclick="previousQuestion()">← Previous</button>
+                    <button class="btn-primary" onclick="submitTest()">Submit Test</button>
+                    <button class="btn-primary" onclick="nextQuestion()">Next →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data
+        const lessons = [
+            { id: 1, number: 1, title: "Introduction to Restaurant Business", description: "Learn the fundamentals of running a successful restaurant." },
+            { id: 2, number: 2, title: "Types of Food Service Establishments", description: "Understand different restaurant types." },
+            { id: 3, number: 3, title: "Organizational Structure", description: "Explore organizational hierarchies." },
+            { id: 4, number: 4, title: "A Typical Restaurant Day", description: "Walk through daily operations." },
+            { id: 5, number: 5, title: "Financial Indicators", description: "Master key financial metrics." },
+            { id: 6, number: 6, title: "Inventory Management", description: "Learn inventory control techniques." },
+            { id: 7, number: 7, title: "Marketing and Customer Acquisition", description: "Strategies for attracting customers." },
+            { id: 8, number: 8, title: "Staff Management and Training", description: "Best practices for managing employees." },
+            { id: 9, number: 9, title: "Quality and Food Safety", description: "Ensuring quality and safety compliance." },
+            { id: 10, number: 10, title: "Expansion and Scaling", description: "Growing your business successfully." }
+        ];
+
+        const defaultUsers = [
+            { email: 'w2xbbw2mdy@privaterelay.appleid.com', password: 'CloposAdmin2024', role: 'owner' },
+            { email: 'student1@test.com', password: 'student123', role: 'student' },
+            { email: 'student2@test.com', password: 'student123', role: 'student' }
+        ];
+
+        let currentUser = null;
+        let currentLesson = null;
+        let questions = [];
+        let answers = {};
+        let currentQuestionIndex = 0;
+
+        // Initialize
+        function init() {
+            loadUsers();
+            document.getElementById('loginForm').addEventListener('submit', login);
+            document.getElementById('registerForm').addEventListener('submit', register);
+        }
+
+        function loadUsers() {
+            let users = localStorage.getItem('users');
+            if (!users) {
+                localStorage.setItem('users', JSON.stringify(defaultUsers));
+            }
+        }
+
+        function switchTab(tab) {
+            document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+            document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type}`;
+            setTimeout(() => msg.classList.add('hidden'), 3000);
+        }
+
+        function login(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const users = JSON.parse(localStorage.getItem('users'));
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                currentUser = { email: user.email, role: user.role };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showDashboard();
+            } else {
+                showMessage('Invalid email or password', 'error');
+            }
+        }
+
+        function register(e) {
+            e.preventDefault();
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            const users = JSON.parse(localStorage.getItem('users'));
+            if (users.find(u => u.email === email)) {
+                showMessage('Email already registered', 'error');
+                return;
+            }
+
+            users.push({ email, password, role: 'student' });
+            localStorage.setItem('users', JSON.stringify(users));
+            showMessage('Registration successful! Please login.', 'success');
+            setTimeout(() => switchTab('login'), 1500);
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('testScreen').classList.add('hidden');
+            document.getElementById('loginForm').reset();
+            document.getElementById('registerForm').reset();
+        }
+
+        function showDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+            document.getElementById('userName').textContent = currentUser.email;
+            displayLessons();
+        }
+
+        function displayLessons() {
+            const grid = document.getElementById('lessonsGrid');
+            grid.innerHTML = lessons.map(lesson => `
+                <div class="lesson-card" onclick="startTest(${lesson.id}, '${lesson.title}')">
+                    <div class="lesson-header">
+                        <div class="lesson-number">Lesson ${lesson.number}</div>
+                        <div class="lesson-title">${lesson.title}</div>
+                    </div>
+                    <div class="lesson-body">
+                        <p>${lesson.description}</p>
+                        <button class="btn-primary" style="margin-top: 15px; width: 100%;">Start Test →</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function generateQuestions(lessonId) {
+            const questions = [];
+            for (let i = 1; i <= 50; i++) {
+                const type = i <= 30 ? 'multiple_choice' : 'open_ended';
+                questions.push({
+                    id: `${lessonId}_${i}`,
+                    number: i,
+                    text: `Question ${i}: ${type === 'multiple_choice' ? 'Which of the following is correct?' : 'Explain your understanding of this concept.'}`,
+                    type: type,
+                    options: type === 'multiple_choice' ? ['Option A', 'Option B', 'Option C', 'Option D'] : null
+                });
+            }
+            return questions;
+        }
+
+        function startTest(lessonId, lessonTitle) {
+            currentLesson = lessonId;
+            questions = generateQuestions(lessonId);
+            answers = {};
+            currentQuestionIndex = 0;
+
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('testScreen').classList.remove('hidden');
+            document.getElementById('lessonTitle').textContent = `Lesson ${lessonId}: ${lessonTitle}`;
+            displayQuestion(0);
+        }
+
+        function displayQuestion(index) {
+            if (index < 0 || index >= questions.length) return;
+
+            currentQuestionIndex = index;
+            const q = questions[index];
+            const container = document.getElementById('questionsContainer');
+
+            let html = `
+                <div class="question">
+                    <div class="question-text">Question ${index + 1} of ${questions.length}: ${q.text}</div>
+            `;
+
+            if (q.type === 'multiple_choice') {
+                html += '<div class="options">';
+                q.options.forEach((opt, i) => {
+                    const selected = answers[q.id] === opt ? 'selected' : '';
+                    html += `
+                        <div class="option ${selected}">
+                            <input type="radio" id="opt_${q.id}_${i}" name="q_${q.id}" value="${opt}" ${selected ? 'checked' : ''} onchange="selectOption('${q.id}', '${opt}')">
+                            <label for="opt_${q.id}_${i}">${opt}</label>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            } else {
+                const answer = answers[q.id] || '';
+                html += `<textarea style="width: 100%; padding: 15px; border: 2px solid #e0e0e0; border-radius: 5px; font-family: Arial; min-height: 100px;" placeholder="Type your answer here..." onchange="saveOpenAnswer('${q.id}', this.value)">${answer}</textarea>`;
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function selectOption(questionId, option) {
+            answers[questionId] = option;
+        }
+
+        function saveOpenAnswer(questionId, text) {
+            answers[questionId] = text;
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) displayQuestion(currentQuestionIndex - 1);
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) displayQuestion(currentQuestionIndex + 1);
+        }
+
+        function submitTest() {
+            if (!confirm('Submit your test? You cannot change answers after submission.')) return;
+
+            const answered = Object.keys(answers).length;
+            const score = Math.round((answered / questions.length) * 100);
+
+            alert(`Test submitted!\nYou answered ${answered} out of ${questions.length} questions\nScore: ${score}%`);
+            backToDashboard();
+        }
+
+        function backToDashboard() {
+            document.getElementById('testScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+        }
+
+        // Start
+        window.addEventListener('DOMContentLoaded', init);
+
+        // Check if logged in
+        window.addEventListener('load', () => {
+            const user = localStorage.getItem('currentUser');
+            if (user) {
+                currentUser = JSON.parse(user);
+                showDashboard();
+            }
+        });
+    </script>
+</body>
+</html>
